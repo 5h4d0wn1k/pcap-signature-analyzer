@@ -1,6 +1,6 @@
 """
 Simple PCAP signature checks (lab/demo).
-Requires scapy. If unavailable, exits with instruction.
+Requires scapy. If unavailable, raises ImportError.
 Detections:
 - SYN flood heuristic: high SYN with low SYN/ACK ratio per src IP.
 - DNS long/TXT queries (possible exfil).
@@ -37,9 +37,10 @@ def analyze_pcap(pcap_path: str, syn_threshold: int = 200) -> Dict[str, object]:
     """
     try:
         from scapy.all import DNS, DNSQR, IP, TCP, rdpcap  # type: ignore
-    except Exception:
-        print("scapy not installed. pip install scapy", file=sys.stderr)
-        sys.exit(1)
+    except ImportError as exc:
+        # A library function raises the error its docstring names; SystemExit
+        # escapes every host application that imports it.
+        raise ImportError("scapy is required: pip install scapy") from exc
 
     syn_counts: Counter[str] = Counter()
     synack_counts: Counter[str] = Counter()
